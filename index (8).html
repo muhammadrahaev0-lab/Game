@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Закон и правосудие — судебная игра</title>
+<style>
+:root{--bg:#0b111b;--panel:#151f2e;--panel2:#202d40;--gold:#dfbd73;--text:#f4f5f7;--muted:#aab5c4;--line:#304056;--green:#53d6a0;--red:#f07878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px max(18px,calc((100% - 1050px)/2));background:#101827;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.5px}.user{font-size:13px;color:var(--muted)}
+main{max-width:1050px;margin:auto;padding:26px 18px 65px}.screen{display:none}.screen.active{display:block}
+.hero{text-align:center;padding:35px 10px}.emblem{font-size:55px}h1{font-size:clamp(27px,5vw,40px);color:var(--gold);margin:12px 0}h2{margin:0 0 12px;font-size:25px}h3{margin:0 0 10px}p{color:var(--muted);line-height:1.6}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:19px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin:18px 0}
+.btn{border:0;border-radius:9px;padding:12px 17px;background:var(--gold);color:#17202d;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#853d49;color:white}.btn:disabled{opacity:.45;cursor:not-allowed}.full{width:100%;margin-top:12px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#0e1724;color:white;margin:10px 0 14px;font-size:16px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tag{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}.pill{border:1px solid var(--line);background:var(--panel2);padding:7px 11px;border-radius:30px;font-size:12px;color:var(--gold)}
+.case-icon,.role-icon{font-size:32px;margin-bottom:10px}.small{font-size:13px}.muted{color:var(--muted)}.role-card,.case-card{cursor:pointer;transition:.15s}.role-card.selected,.case-card.selected{border:2px solid var(--gold);background:#1d2a3b}
+.progress{height:8px;background:#27364b;border-radius:20px;overflow:hidden;margin:17px 0 24px}.progress>div{height:100%;background:var(--gold);width:0;transition:width .2s}
+.question{font-size:19px;line-height:1.55;margin:20px 0}.option{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:white;padding:14px;margin:9px 0;cursor:pointer;line-height:1.5}.option:hover:not(:disabled){border-color:var(--gold)}.option.correct{border-color:var(--green);background:#17372f}.option.wrong{border-color:var(--red);background:#3b2229}.option:disabled{cursor:default}
+.feedback,.notice{padding:14px;border-radius:9px;background:var(--panel2);margin-top:14px;line-height:1.6;font-size:14px}.feedback.good{border-left:4px solid var(--green)}.feedback.bad{border-left:4px solid var(--red)}
+.stat{font-size:28px;color:var(--gold);font-weight:800}.statbox{text-align:center}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}hr{border:0;border-top:1px solid var(--line);margin:19px 0}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}.hidden{display:none!important}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+@media(max-width:560px){header{padding:14px}.brand{font-size:14px}main{padding:18px 13px 45px}.hero{padding:25px 5px}.question{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="brand">⚖ ЗАКОН И ПРАВОСУДИЕ</div><div class="user" id="headerUser">Гость</div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><div class="emblem">⚖️</div><h1>Закон и правосудие</h1><p>Изучай судебные дела, выбирай роль, анализируй доказательства<br>и принимай решения в интерактивном судебном симуляторе.</p></div>
+ <div class="card"><h3>👤 Игровой профиль</h3><label for="playerName" class="small muted">Твой никнейм</label><input id="playerName" maxlength="24" placeholder="Например, Судья_01"><button class="btn" onclick="saveName()">Сохранить имя</button></div>
+ <div class="grid">
+  <div class="card"><div class="case-icon">📂</div><h3>Судебные дела</h3><p>Выбери историю и пройди судебное разбирательство.</p><button class="btn full" onclick="showCases()">Выбрать дело</button></div>
+  <div class="card"><div class="case-icon">🏆</div><h3>Статистика</h3><p>Посмотри результаты и историю прохождений.</p><button class="btn secondary full" onclick="showStats()">Моя статистика</button></div>
+  <div class="card"><div class="case-icon">📜</div><h3>Правила</h3><p>Узнай, как устроена игра.</p><button class="btn secondary full" onclick="showRules()">Правила игры</button></div>
+ </div>
+ <div class="notice">Это одиночная учебная версия. Прогресс сохраняется в браузере на этом устройстве. Для игры нескольких людей одновременно нужен сервер.</div>
+</section>
+
+<section id="cases" class="screen">
+ <div class="row"><h2>📂 Выбор судебного дела</h2><button class="btn secondary" onclick="goHome()">Назад</button></div>
+ <p>Выбери одно из вымышленных учебных дел.</p><div id="caseList" class="grid"></div>
+</section>
+
+<section id="roles" class="screen">
+ <div class="row"><h2>Выбор роли</h2><button class="btn secondary" onclick="showCases()">Назад</button></div>
+ <div class="card"><div class="tag" id="chosenCaseCategory"></div><h3 id="chosenCaseName"></h3><p id="chosenCaseDesc"></p><b>Обстоятельства дела</b><ul id="factsList"></ul></div>
+ <p>Выбери должность, за которую хочешь пройти дело.</p><div id="roleList" class="grid"></div>
+ <button class="btn full" id="startBtn" disabled onclick="startGame()">Начать игру</button>
+</section>
+
+<section id="game" class="screen">
+ <div class="row"><span class="pill" id="gameCase"></span><span class="pill" id="gameRole"></span></div>
+ <div class="progress"><div id="progressBar"></div></div>
+ <div class="card">
+  <div class="tag" id="stageName">Судебное задание</div><h2 id="taskTitle"></h2><p id="taskDescription"></p>
+  <div class="question" id="questionText"></div><div id="options"></div>
+  <div id="feedback" class="feedback hidden"></div>
+  <button id="nextBtn" class="btn full hidden" onclick="nextQuestion()">Следующий этап →</button>
+ </div>
+ <div class="row" style="margin-top:15px"><span class="muted">Баллы: <b id="score">0</b></span><span class="muted" id="counter"></span></div>
+</section>
+
+<section id="result" class="screen">
+ <div class="hero"><div class="emblem">🏛️</div><h1 id="resultTitle">Дело завершено</h1><p id="resultText"></p></div>
+ <div class="grid">
+  <div class="card statbox"><div class="stat" id="finalScore">0</div><p>Баллы</p></div>
+  <div class="card statbox"><div class="stat" id="finalCorrect">0/0</div><p>Верные решения</p></div>
+  <div class="card statbox"><div class="stat" id="finalRank">—</div><p>Оценка</p></div>
+ </div>
+ <div class="card"><h3>📋 Разбор прохождения</h3><div id="resultDetails"></div></div>
+ <div class="actions"><button class="btn" onclick="showCases()">Новое дело</button><button class="btn secondary" onclick="showStats()">Статистика</button><button class="btn secondary" onclick="goHome()">Главное меню</button></div>
+</section>
+
+<section id="stats" class="screen">
+ <div class="row"><h2>🏆 Статистика</h2><button class="btn secondary" onclick="goHome()">Назад</button></div>
+ <div class="grid">
+  <div class="card statbox"><div class="stat" id="statGames">0</div><p>Пройдено дел</p></div>
+  <div class="card statbox"><div class="stat" id="statPoints">0</div><p>Всего баллов</p></div>
+  <div class="card statbox"><div class="stat" id="statBest">0</div><p>Лучший результат</p></div>
+ </div>
+ <div class="card"><h3>История заседаний</h3><div id="history"></div></div>
+ <button class="btn danger" style="margin-top:15px" onclick="resetStats()">Сбросить историю и статистику</button>
+</section>
+
+<section id="rules" class="screen">
+ <div class="row"><h2>📜 Правила игры</h2><button class="btn secondary" onclick="goHome()">Назад</button></div>
+ <div class="card">
+  <h3>1. Выбери дело</h3><p>Каждое дело содержит свою историю и факты.</p><hr>
+  <h3>2. Выбери роль</h3><p>Судья, прокурор, адвокат, следователь, обвиняемый или свидетель получают разные задания.</p><hr>
+  <h3>3. Принимай решения</h3><p>Читай ситуацию и выбирай наиболее обоснованный вариант. После ответа игра объяснит последствия.</p><hr>
+  <h3>4. Набирай баллы</h3><p>Верный ответ приносит 10 баллов. Ошибка снимает 3 балла. Итог не может быть ниже нуля.</p><hr>
+  <h3>5. Заверши дело</h3><p>В конце ты увидишь результат, оценку и разбор ответов.</p>
+  <div class="notice">Все персонажи и обстоятельства вымышлены. Игровые решения не являются юридической консультацией и не заменяют реальные судебные процедуры.</div>
+ </div>
+</section>
+</main>
+<footer>ЗАКОН И ПРАВОСУДИЕ · Учебная ролевая игра</footer>
+
+<script>
+const roles=[
+ {id:"judge",name:"Судья",icon:"⚖️",desc:"Руководит заседанием, обеспечивает равные права сторон и оценивает доказательства."},
+ {id:"prosecutor",name:"Прокурор",icon:"👨‍⚖️",desc:"Представляет обвинение, исследует доказательства и обязан учитывать оправдывающие сведения."},
+ {id:"lawyer",name:"Адвокат",icon:"🧑‍💼",desc:"Защищает обвиняемого, проверяет доводы и указывает на сомнения."},
+ {id:"investigator",name:"Следователь",icon:"🕵️",desc:"Проверяет версии, собирает сведения и фиксирует противоречия."},
+ {id:"defendant",name:"Обвиняемый",icon:"👤",desc:"Знакомится с обвинением, излагает свою позицию и пользуется правом на защиту."},
+ {id:"witness",name:"Свидетель",icon:"👥",desc:"Сообщает только то, что действительно знает или наблюдал."}
+];
+
+const cases=[
+ {id:"museum",icon:"🏛️",name:"Пропажа музейного экспоната",category:"Учебное уголовное дело",difficulty:"Средний",description:"Из городского музея пропал исторический экспонат. Сотрудника музея подозревают в причастности.",facts:["Видеозапись показывает сотрудника возле выставочного зала.","Точное время исчезновения экспоната не установлено.","Охранник видел неизвестного человека возле музея.","В журнале посещений есть запись о сотруднике."],verdicts:[
+ ["Признать обвиняемого виновным только потому, что он был рядом",false,"Присутствие возле зала само по себе не доказывает причастность."],
+ ["Сопоставить все доказательства и проверить альтернативные версии",true,"Верно: вывод должен основываться на совокупности проверенных доказательств."],
+ ["Не учитывать показания охранника",false,"Относящиеся к делу показания необходимо исследовать."]
+ ]},
+ {id:"inheritance",icon:"📜",name:"Спор о наследстве",category:"Гражданское дело",difficulty:"Средний",description:"Два родственника претендуют на имущество после смерти родственника. Стороны представили разные документы.",facts:["Один родственник предъявил копию завещания.","Второй утверждает, что документ не отражает последнюю волю наследодателя.","Имеются документы о родственных отношениях.","Оригинал завещания ещё не исследован."],verdicts:[
+ ["Принять решение только по копии документа",false,"Нужно проверить подлинность и юридическое значение документа."],
+ ["Исследовать оригинал и обстоятельства оформления завещания",true,"Верно: важны документы и обстоятельства их составления."],
+ ["Автоматически разделить имущество поровну",false,"Распределение зависит от закона и обстоятельств."]
+ ]},
+ {id:"contract",icon:"📝",name:"Нарушение договора",category:"Гражданское дело",difficulty:"Лёгкий",description:"Одна сторона утверждает, что другая не выполнила условия договора. Стороны спорят о сроках исполнения.",facts:["В договоре указан срок исполнения обязательства.","Переписка сторон содержит обсуждение переноса сроков.","Одна сторона говорит, что не соглашалась на перенос.","Есть подтверждение части выполненных работ."],verdicts:[
+ ["Рассмотреть договор, переписку и подтверждения исполнения",true,"Правильно: все относящиеся к спору материалы важны."],
+ ["Поддержать того, кто первым обратился в суд",false,"Сам факт обращения не доказывает правоту."],
+ ["Не учитывать переписку",false,"Переписка может подтверждать договорённости."]
+ ]},
+ {id:"identity",icon:"🔎",name:"Ошибка установления личности",category:"Учебное уголовное дело",difficulty:"Сложный",description:"Человека обвиняют на основании свидетельских показаний, но описание событий содержит противоречия.",facts:["Свидетель не уверен в точности опознания.","Время события указано приблизительно.","Другой свидетель описывает человека иначе.","Дополнительные материалы ещё не исследованы."],verdicts:[
+ ["Считать обвинение доказанным по одному показанию",false,"Нужно оценить надёжность показаний вместе с другими материалами."],
+ ["Проверить противоречия и достоверность опознания",true,"Верно: противоречия требуют внимательной проверки."],
+ ["Игнорировать второго свидетеля",false,"Все относящиеся к делу показания должны быть исследованы."]
+ ]},
+ {id:"school",icon:"🏫",name:"Спор о повреждённом имуществе",category:"Гражданский спор",difficulty:"Лёгкий",description:"Школа требует возместить стоимость повреждённого оборудования. Участники не согласны с тем, кто ответственен.",facts:["Оборудование обнаружили повреждённым после мероприятия.","Несколько учеников находились в помещении.","Нет записи, показывающей сам момент повреждения.","Есть акт осмотра оборудования."],verdicts:[
+ ["Изучить акт, показания и обстоятельства доступа в помещение",true,"Правильно: ответственность нельзя устанавливать по одному факту присутствия."],
+ ["Назначить виновным первого попавшегося ученика",false,"Нельзя делать вывод без подтверждений."],
+ ["Не исследовать акт осмотра",false,"Акт может содержать важные сведения."]
+ ]}
+];
+
+const taskBank={
+ judge:[
+ ["Открытие заседания","Участники собрались в зале. Как следует начать заседание?",["Сразу объявить обвиняемого виновным","Проверить присутствие участников и объявить заседание открытым","Предоставить слово только прокурору"],1,["Суд не может заранее определять виновность.","Верно! Нужно проверить участников и начать заседание по процедуре.","Следует обеспечить процессуальные права всех сторон."]],
+ ["Ходатайство","Сторона просит проверить подлинность представленного документа. Что делать судье?",["Игнорировать просьбу","Рассмотреть ходатайство и решить вопрос о проверке документа","Автоматически принять документ"],1,["Обоснованное ходатайство нельзя оставлять без рассмотрения.","Правильно! Суд оценивает доводы и решает вопрос по процедуре.","Документ может требовать проверки."]],
+ ["Равенство сторон","Прокурор выступил, но адвокату не дали ответить. Как поступить?",["Предоставить защите возможность высказаться","Завершить заседание","Разрешить говорить только обвинению"],0,["Верно! Стороны должны иметь возможность представить свою позицию.","Нельзя ограничивать одну сторону без законного основания.","Равенство сторон — важный принцип процесса."]]
+ ],
+ prosecutor:[
+ ["Анализ обвинения","Видеозапись показывает подозреваемого возле места события, но не само событие.",["Объявить его виновным без проверки","Изучить остальные доказательства и проверить обстоятельства","Скрыть сведения, которые не подтверждают обвинение"],1,["Одного присутствия недостаточно для вывода о виновности.","Верно! Обвинение должно учитывать все значимые сведения.","Сокрытие значимых материалов недопустимо."]],
+ ["Работа со свидетелем","Свидетель не уверен, что видел именно обвиняемого.",["Представить его слова как абсолютно точные","Уточнить условия наблюдения и проверить показания","Запретить защите задавать вопросы"],1,["Степень уверенности свидетеля нельзя искажать.","Правильно! Нужно проверить достоверность показаний.","Защита вправе проверять доказательства."]],
+ ["Объективность","Обнаружен документ, который может подтвердить версию защиты.",["Не включать его в материалы","Проверить документ и учесть его значение","Удалить документ"],1,["Значимый документ нельзя скрывать.","Верно! Обвинение должно быть объективным.","Удаление материалов недопустимо."]]
+ ],
+ lawyer:[
+ ["Подготовка защиты","Единственный свидетель не уверен, что видел обвиняемого.",["Попросить проверить достоверность показаний","Обвинить свидетеля во лжи без оснований","Отказаться изучать показания"],0,["Верно! Защита может указывать на сомнения и противоречия.","Недоказанное обвинение не является аргументом.","Изучение материалов необходимо для защиты."]],
+ ["Проверка документа","Происхождение документа вызывает вопросы.",["Попросить исследовать подлинность документа","Порвать документ","Игнорировать документ"],0,["Правильно! Можно заявить обоснованное ходатайство.","Нельзя препятствовать исследованию материалов.","Защита должна анализировать документы."]],
+ ["Позиция защиты","В деле есть сведения, которые не подтверждают версию обвинения.",["Указать на эти сведения и объяснить их значение","Придумать новые факты","Не задавать вопросов"],0,["Верно! Аргументы должны опираться на материалы дела.","Выдуманные факты вредят достоверности позиции.","Вопросы помогают проверить доказательства."]]
+ ],
+ investigator:[
+ ["Противоречия","Показания двух свидетелей не совпадают.",["Зафиксировать расхождения и проверить обе версии","Удалить неудобные показания","Выбрать удобную версию"],0,["Верно! Противоречия нужно объективно исследовать.","Нельзя скрывать показания.","Предположение не заменяет проверку."]],
+ ["Документы","В журнале отсутствует запись о важном событии.",["Указать отсутствие записи и проверить другие источники","Самостоятельно дописать запись","Считать дело раскрытым"],0,["Правильно! Отсутствие записи тоже требует анализа.","Нельзя изменять документы.","Нужны дополнительные сведения."]],
+ ["Новая информация","Появился свидетель, который может знать важные обстоятельства.",["Зафиксировать сведения и проверить их достоверность","Игнорировать свидетеля","Сразу считать его слова истиной"],0,["Верно! Новые сведения необходимо проверить.","Нельзя игнорировать потенциально важную информацию.","Показания требуют оценки."]
+ ]],
+ defendant:[
+ ["Право на защиту","Тебе предъявили обвинение. Как лучше поступить?",["Внимательно ознакомиться с обвинением и обсудить защиту с адвокатом","Согласиться со всем, не читая материалы","Мешать заседанию"],0,["Правильно! Обвиняемый имеет право знать суть обвинения и пользоваться защитой.","Важно понимать содержание обвинения.","Нарушение порядка не помогает защите."]],
+ ["Показания","Ты не помнишь точное время события.",["Честно сказать, что точное время не помнишь","Придумать точное время","Утверждать, что помнишь всё"],0,["Верно! Лучше не выдавать догадки за точные сведения.","Выдуманные сведения могут противоречить другим материалам.","Честность важна для оценки показаний."]],
+ ["Последнее слово","Перед завершением заседания тебе предоставили последнее слово.",["Спокойно изложить свою позицию и важные обстоятельства","Оскорблять участников","Придумать доказательства"],0,["Правильно! Используй возможность изложить свою позицию.","Оскорбления не помогают делу.","Нельзя представлять выдуманные сведения."]
+ ]],
+ witness:[
+ ["Показания","Ты видел человека издалека и не уверен в его личности.",["Сообщить, что не уверен, и описать только то, что помнишь","Назвать конкретного человека наугад","Скрыть свою неуверенность"],0,["Верно! Свидетель должен сообщать точные сведения и обозначать сомнения.","Нельзя угадывать личность.","Неуверенность важна для оценки показаний."]],
+ ["Вопрос суда","Судья спрашивает, откуда тебе известна информация.",["Объяснить, что видел лично, а что услышал от других","Выдать чужие слова за личное наблюдение","Отказаться от всех ответов без причины"],0,["Правильно! Нужно различать личное наблюдение и чужие рассказы.","Нельзя искажать источник информации.","Следует отвечать в рамках своих знаний."]],
+ ["Точность","Ты забыл часть деталей происшествия.",["Сказать, что не помнишь эту деталь","Придумать подробности","Повторить чужую версию как свою"],0,["Верно! Не нужно додумывать забытые детали.","Выдумки снижают достоверность.","Важно точно указывать источник сведений."]
+ ]]
+};
+
+let player=localStorage.getItem("lj_player")||"";
+let selectedCase=null,selectedRole=null,currentTasks=[],step=0,score=0,correct=0,answers=[],locked=false;
+function $(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");window.scrollTo(0,0)}
+function updateHeader(){$("headerUser").textContent=player||"Гость";$("playerName").value=player}
+function saveName(){let n=$("playerName").value.trim();if(!n){alert("Введи игровой никнейм.");return}player=n;localStorage.setItem("lj_player",n);updateHeader();alert("Имя сохранено!")}
+function goHome(){show("home");updateHeader()}
+function showCases(){
+ $("caseList").innerHTML=cases.map(c=>`<div class="card case-card"><div class="case-icon">${c.icon}</div><div class="tag">${c.category}</div><h3>${c.name}</h3><p class="small">${c.description}</p><div class="row"><span class="pill">${c.difficulty}</span><button class="btn" onclick="chooseCase('${c.id}')">Выбрать</button></div></div>`).join("");
+ show("cases")
+}
+function chooseCase(id){
+ selectedCase=cases.find(c=>c.id===id);selectedRole=null;
+ $("chosenCaseCategory").textContent=selectedCase.category;
+ $("chosenCaseName").textContent=selectedCase.name;
+ $("chosenCaseDesc").textContent=selectedCase.description;
+ $("factsList").innerHTML=selectedCase.facts.map(f=>`<li>${f}</li>`).join("");
+ $("roleList").innerHTML=roles.map(r=>`<div class="card role-card" id="role-${r.id}" onclick="chooseRole('${r.id}')"><div class="role-icon">${r.icon}</div><h3>${r.name}</h3><p class="small">${r.desc}</p></div>`).join("");
+ $("startBtn").disabled=true;show("roles")
+}
+function chooseRole(id){selectedRole=roles.find(r=>r.id===id);document.querySelectorAll(".role-card").forEach(x=>x.classList.remove("selected"));$("role-"+id).classList.add("selected");$("startBtn").disabled=false}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function startGame(){
+ if(!player){alert("Сначала введи никнейм на главной странице.");goHome();return}
+ if(!selectedCase||!selectedRole)return;
+ let bank=shuffle(taskBank[selectedRole.id]).slice(0,3);
+ let verdict=selectedCase.verdicts[Math.floor(Math.random()*selectedCase.verdicts.length)];
+ let special={title:"Итоговая оценка обстоятельств",desc:"Изучи обстоятельства выбранного дела и выбери наиболее обоснованный подход.",q:"Какой вывод или следующий шаг наиболее оправдан с учётом представленных материалов?",opts:selectedCase.verdicts.map(v=>v[0]),correct:selectedCase.verdicts.findIndex(v=>v[1]),explain:selectedCase.verdicts.map(v=>v[2])};
+ currentTasks=bank.map(t=>({title:t[0],desc:"Твоя роль: "+selectedRole.name+". Прочитай ситуацию и выбери подходящее действие.",q:t[1],opts:t[2],correct:t[3],explain:t[4]}));
+ if(selectedRole.id==="judge")currentTasks.push(special);
+ else currentTasks.push({title:"Итоговая оценка дела",desc:"Ты изучил материалы. Выбери, как правильно завершить свою работу.",q:"Какой принцип должен быть главным при оценке дела?",opts:["Опирайся на проверенные сведения, учитывай доводы обеих сторон и объясняй вывод","Выбирай решение по личной симпатии","Игнорируй противоречащие сведения"],correct:0,explain:["Верно! Решения должны быть объективными и обоснованными.","Личная симпатия не является основанием решения.","Значимые сведения необходимо оценивать."]});
+ step=0;score=0;correct=0;answers=[];locked=false;
+ $("gameCase").textContent=selectedCase.name;$("gameRole").textContent=selectedRole.icon+" "+selectedRole.name;
+ show("game");renderTask()
+}
+function renderTask(){
+ locked=false;let t=currentTasks[step];
+ $("stageName").textContent="Этап "+(step+1)+" из "+currentTasks.length;
+ $("taskTitle").textContent=t.title;$("taskDescription").textContent=t.desc;
+ $("questionText").textContent=t.q;$("score").textContent=score;
+ $("counter").textContent=(step+1)+"/"+currentTasks.length;
+ $("progressBar").style.width=(step/currentTasks.length*100)+"%";
+ $("feedback").className="feedback hidden";$("nextBtn").classList.add("hidden");
+ $("options").innerHTML=t.opts.map((o,i)=>`<button class="option" onclick="answer(${i})">${String.fromCharCode(1040+i)}. ${o}</button>`).join("");
+}
+function answer(index){
+ if(locked)return;locked=true;
+ let t=currentTasks[step],good=index===t.correct;
+ if(good){score+=10;correct++}else{score=Math.max(0,score-3)}
+ answers.push({title:t.title,chosen:t.opts[index],good,explain:t.explain[index]});
+ document.querySelectorAll(".option").forEach((b,i)=>{b.disabled=true;if(i===t.correct)b.classList.add("correct");if(i===index&&!good)b.classList.add("wrong")});
+ $("score").textContent=score;
+ let fb=$("feedback");fb.className="feedback "+(good?"good":"bad");
+ fb.innerHTML="<b>"+(good?"✓ Верно! +10 баллов":"✕ Не совсем верно. −3 балла")+"</b><br>"+t.explain[index]+(good?"":"<br><span class='muted'>Обрати внимание на выделенный правильный вариант.</span>");
+ $("nextBtn").classList.remove("hidden");$("nextBtn").textContent=step===currentTasks.length-1?"Завершить дело":"Следующий этап →";
+}
+function nextQuestion(){if(!locked)return;step++;if(step<currentTasks.length)renderTask();else finishGame()}
+function finishGame(){
+ let total=currentTasks.length,percent=Math.round(correct/total*100),rank=percent>=90?"Отлично":percent>=70?"Хорошо":percent>=50?"Удовлетворительно":"Нужно потренироваться";
+ $("progressBar").style.width="100%";$("resultTitle").textContent=percent>=70?"Отличная работа!":"Заседание завершено";
+ $("resultText").textContent=player+", ты завершил дело «"+selectedCase.name+"» в роли «"+selectedRole.name+"».";
+ $("finalScore").textContent=score;$("finalCorrect").textContent=correct+"/"+total;$("finalRank").textContent=rank;
+ $("resultDetails").innerHTML=answers.map((a,i)=>`<div class="listitem"><b>${i+1}. ${a.title}</b><div class="small ${a.good?"":"muted"}">${a.good?"✓ Верно":"✕ Ошибка"} — ${a.chosen}</div><p class="small">${a.explain}</p></div>`).join("");
+ let history=JSON.parse(localStorage.getItem("lj_history")||"[]");
+ history.unshift({date:new Date().toLocaleDateString("ru-RU"),caseName:selectedCase.name,role:selectedRole.name,score,correct,total,rank});
+ localStorage.setItem("lj_history",JSON.stringify(history.slice(0,50)));
+ show("result")
+}
+function showStats(){
+ let h=JSON.parse(localStorage.getItem("lj_history")||"[]");
+ $("statGames").textContent=h.length;$("statPoints").textContent=h.reduce((s,x)=>s+x.score,0);
+ $("statBest").textContent=h.length?Math.max(...h.map(x=>x.score)):0;
+ $("history").innerHTML=h.length?h.map(x=>`<div class="listitem"><b>${x.caseName}</b><div class="small muted">${x.date} · ${x.role}</div><div class="small">Баллы: ${x.score} · Верные ответы: ${x.correct}/${x.total} · ${x.rank}</div></div>`).join(""):"<p>Пока нет завершённых дел. Пройди первое заседание!</p>";
+ show("stats")
+}
+function resetStats(){if(confirm("Точно удалить всю историю и статистику?")){localStorage.removeItem("lj_history");showStats()}}
+function showRules(){show("rules")}
+updateHeader();
+</script>
+</body>
+</html>
